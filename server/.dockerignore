@@ -1,0 +1,32 @@
+# 后端 Docker 构建排除文件
+# 不把以下内容打入镜像，减小上下文体积
+
+# IDE / 编辑器
+.idea/
+.vscode/
+*.iml
+*.iws
+*.ipr
+
+# 构建产物（除了 target/*.jar，其他都不需要）
+target/classes/
+target/test-classes/
+target/surefire-reports/
+target/maven-archiver/
+target/maven-status/
+
+# Maven 本地仓库缓存
+.m2/
+maven/
+
+# 日志
+*.log
+logs/
+
+# 系统文件
+.DS_Store
+Thumbs.db
+
+# 文档
+*.md
+README*

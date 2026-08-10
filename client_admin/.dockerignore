@@ -1,0 +1,23 @@
+# 前端构建排除
+node_modules/
+dist/
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+.DS_Store
+Thumbs.db
+
+# IDE
+.idea/
+.vscode/
+*.iml
+
+# Docker 自身
+Dockerfile
+.dockerignore
+# 修正（2026-08-09）：删除 nginx.conf 排除行（错误地把配置文件排除了，导致 COPY 失败）
+# 原代码：
+#   Dockerfile
+#   .dockerignore
+#   nginx.conf          ← 这行删掉
+# 现代码：无 nginx.conf 排除行

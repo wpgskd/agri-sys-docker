@@ -1,0 +1,98 @@
+server:
+  port: 23500
+  servlet:
+    context-path: /api
+  # Gzip 压缩（减少 60-80% 传输量）
+  compression:
+    enabled: true
+    mime-types: application/json,application/xml,text/html,text/xml,text/css,application/javascript,text/javascript
+    min-response-size: 1024
+
+spring:
+  mvc:
+    static-path-pattern: /upload/**
+    # SpringDoc OpenAPI 1.5.x + Spring Boot 2.2.5 必须设置 ant_path_matcher
+    # 否则 swagger-ui.html 访问会 404
+    pathmatch:
+      matching-strategy: ant_path_matcher
+  resources:
+    # 管理员：admin asd123
+    # 商家：shangjia1 123456
+    # 用户：user01 123456
+    static-locations: file:/agri-sales-sys/server/src/main/resources/static
+  datasource:
+    url: jdbc:mysql://127.0.0.1:9906/agri_sales?serverTimezone=GMT%2B8&useSSL=true&verifyServerCertificate=false&characterEncoding=utf-8&useUnicode=true&rewriteBatchedStatements=true
+    username: root
+    password: Root@123456
+    driver-class-name: com.mysql.cj.jdbc.Driver
+    # ========== HikariCP 连接池优化（阶段 1） ==========
+    hikari:
+      pool-name: AgriHikariCP
+      maximum-pool-size: 20          # 最大连接数
+      minimum-idle: 5                # 最小空闲连接（预热）
+      idle-timeout: 30000            # 空闲连接超时 30s
+      max-lifetime: 1800000          # 连接最大生命周期 30min
+      connection-timeout: 30000      # 获取连接超时 30s
+      auto-commit: true
+      # 性能优化项
+      cache-prep-stmts: true         # 缓存 PreparedStatement
+      prep-stmt-cache-size: 250
+      prep-stmt-cache-sql-limit: 2048
+      use-server-prep-stmts: true    # 使用服务端 PreparedStatement
+  jackson:
+    property-naming-strategy: CAMEL_CASE_TO_LOWER_CASE_WITH_UNDERSCORES
+    default-property-inclusion: NON_NULL      # 阶段 1 优化：不返回 null 字段
+    time-zone: GMT+8
+    date-format: yyyy-MM-dd HH:mm:ss
+  servlet:
+    multipart:
+      max-file-size: 500MB
+      max-request-size: 500MB
+  # ========== Tomcat 优化（阶段 1） ==========
+  tomcat:
+    threads:
+      max: 200                       # 最大工作线程
+      min-spare: 25                  # 最小空闲线程
+    max-connections: 8192            # 最大连接数
+    accept-count: 100                # 等待队列长度
+    connection-timeout: 5000         # 连接超时 5s
+
+# ========== JPA/Hibernate 优化（阶段 1） ==========
+  jpa:
+    open-in-view: false              # 关闭 OSIV（避免长事务）
+    show-sql: false                  # 生产关闭 SQL 日志
+    properties:
+      hibernate:
+        format_sql: false
+        jdbc:
+          batch_size: 50             # 批量操作
+          batch_versioned_data: true
+        order_inserts: true          # 批量插入排序
+        order_updates: true          # 批量更新排序
+        generate_statistics: false
+  # ========== 缓存配置（阶段 1：使用 Caffeine 本地内存） ==========
+  cache:
+    type: caffeine
+    cache-names: accessToken,user,commodity,order,article,notice,config
+    caffeine:
+      spec: maximumSize=10000,expireAfterWrite=60s,expireAfterAccess=300s
+    # 阶段 2 启用 Redis 时改为：
+    # type: redis
+    # redis:
+    #   time-to-live: 60000           # 默认 60s 过期
+    #   use-key-prefix: true
+    #   key-prefix: "agri:"
+
+# ========== 日志优化（阶段 1） ==========
+logging:
+  level:
+    root: INFO
+    com.project.demo: INFO
+    org.hibernate.SQL: WARN           # 关闭 SQL 日志（生产环境）
+    org.springframework.cache: INFO
+  pattern:
+    console: '%d{yyyy-MM-dd HH:mm:ss.SSS} [%thread] %-5level %logger{36} - %msg%n'
+  file:
+    name: /agri-sales-sys/app.log
+    max-size: 100MB
+    max-history: 30

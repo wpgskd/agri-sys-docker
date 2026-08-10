@@ -1,0 +1,15 @@
+# 顶层 Docker 构建排除
+.git/
+.gitignore
+.idea/
+.vscode/
+*.md
+README*
+*.log
+logs/
+.DS_Store
+Thumbs.db
+3333.txt
+4444.txt
+maven打包java架包.docx
+health_check*.sh
